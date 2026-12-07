@@ -18,7 +18,7 @@ services:
         value: .onrender.com
       # Web app (Vercel) + the Android app (Capacitor serves from http://localhost).
       - key: CORS_ALLOWED_ORIGINS
-        value: http://localhost,https://localhost,https://arize-frontend.vercel.app
+        value: http://localhost,https://localhost,https://arize-tawny.vercel.app
       - key: CSRF_TRUSTED_ORIGINS
         value: https://arize-api.onrender.com
       # Paste a free Postgres URL from neon.tech
