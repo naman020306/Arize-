@@ -123,7 +123,7 @@ def retrieve_chat_memory_context(user, message: str, top_k: int = 4) -> str:
         return ''
 
 
-def groq_chat_completion(messages: list, model: str = "llama-3.3-70b-versatile"):
+def groq_chat_completion(messages: list, model: str = "openai/gpt-oss-120b"):
     """
     Send messages to Groq API and get a completion.
     Falls back to rule-based response if API fails.
@@ -137,7 +137,7 @@ def groq_chat_completion(messages: list, model: str = "llama-3.3-70b-versatile")
             messages=messages,
             model=model,
             temperature=0.7,
-            max_tokens=1024,
+            max_tokens=2048,  # gpt-oss spends part of this on reasoning
         )
         return chat_completion.choices[0].message.content
     except Exception as e:
@@ -559,12 +559,12 @@ def _langgraph_chat_answer(message: str, context: dict, messages: list):
     state_graph = StateGraph(dict)
 
     def node_primary(state):
-        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_CHAT_PRIMARY_MODEL', 'llama-3.3-70b-versatile'))
+        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_CHAT_PRIMARY_MODEL', 'openai/gpt-oss-120b'))
         state['response'] = text or ''
         return state
 
     def node_secondary(state):
-        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_CHAT_RETRY_MODEL', 'llama-3.1-8b-instant'))
+        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_CHAT_RETRY_MODEL', 'openai/gpt-oss-20b'))
         state['response'] = text or ''
         return state
 
@@ -603,12 +603,12 @@ def _langgraph_recommendation_text(user_profile: dict, recent_metrics: dict, mes
     state_graph = StateGraph(dict)
 
     def node_primary(state):
-        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_RECO_PRIMARY_MODEL', 'llama-3.3-70b-versatile'))
+        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_RECO_PRIMARY_MODEL', 'openai/gpt-oss-120b'))
         state['ai_text'] = text or ''
         return state
 
     def node_secondary(state):
-        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_RECO_RETRY_MODEL', 'llama-3.1-8b-instant'))
+        text = groq_chat_completion(state['messages'], model=os.getenv('LANGGRAPH_RECO_RETRY_MODEL', 'openai/gpt-oss-20b'))
         state['ai_text'] = text or ''
         return state
 
@@ -700,7 +700,7 @@ Provide:
         {"role": "user", "content": prompt}
     ]
 
-    response = groq_chat_completion(messages, model="llama-3.1-8b-instant")
+    response = groq_chat_completion(messages, model="openai/gpt-oss-20b")
 
     if response:
         # Parse AI response
@@ -821,7 +821,7 @@ Fats: [number]g"""
         {"role": "user", "content": prompt}
     ]
 
-    response = groq_chat_completion(messages, model="llama-3.1-8b-instant")
+    response = groq_chat_completion(messages, model="openai/gpt-oss-20b")
 
     if response:
         try:
@@ -889,7 +889,7 @@ def groq_calorie_lookup(query: str):
         },
     ]
 
-    response = groq_chat_completion(messages, model="llama-3.1-8b-instant")
+    response = groq_chat_completion(messages, model="openai/gpt-oss-20b")
     if not response:
         return None
 
@@ -1512,7 +1512,7 @@ def langchain_shopping_intent(user_message: str, profile_context: str = ''):
         return None
 
     try:
-        model_name = os.getenv('LANGCHAIN_SHOPPING_MODEL', 'llama-3.3-70b-versatile')
+        model_name = os.getenv('LANGCHAIN_SHOPPING_MODEL', 'openai/gpt-oss-120b')
         llm = ChatGroq(
             groq_api_key=api_key,
             model_name=model_name,
@@ -1730,7 +1730,7 @@ def groq_shopping_fallback_queries(user_message: str, user_profile: dict = None)
         },
     ]
 
-    raw = groq_chat_completion(messages, model='llama-3.1-8b-instant') or ''
+    raw = groq_chat_completion(messages, model='openai/gpt-oss-20b') or ''
     parsed = _parse_shopping_json(re.sub(r'```(?:json)?', '', raw).strip())
     if not parsed:
         return []
@@ -1997,7 +1997,7 @@ def generate_ai_workout_plan(user_prompt: str, profile: dict = None) -> list:
         {"role": "user", "content": user_content},
     ]
 
-    response = groq_chat_completion(messages, model="llama-3.3-70b-versatile")
+    response = groq_chat_completion(messages, model="openai/gpt-oss-120b")
     if not response:
         return _default_workout_plan()
 
