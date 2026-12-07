@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from urllib.error import URLError
 
 import certifi
+import httpx
 from PIL import Image
 
 from groq import Groq
@@ -125,24 +126,56 @@ def retrieve_chat_memory_context(user, message: str, top_k: int = 4) -> str:
 
 def groq_chat_completion(messages: list, model: str = "openai/gpt-oss-120b"):
     """
-    Send messages to Groq API and get a completion.
-    Falls back to rule-based response if API fails.
+    Send messages to Groq; fall back to Gemini when Groq has no key or fails.
+    Returns None if neither works, so callers use their rule-based reply.
     """
     client = get_groq_client()
-    if not client:
+    if client:
+        try:
+            chat_completion = client.chat.completions.create(
+                messages=messages,
+                model=model,
+                temperature=0.7,
+                max_tokens=2048,  # gpt-oss spends part of this on reasoning
+            )
+            content = chat_completion.choices[0].message.content
+            if content:
+                return content
+        except Exception as e:
+            print(f"Groq API error: {e}")
+    return gemini_chat_completion(messages)
+
+
+def gemini_chat_completion(messages: list):
+    """Same chat over Gemini's free tier."""
+    api_key = os.getenv('GEMINI_API_KEY', '').strip()
+    if not api_key:
         return None
 
-    try:
-        chat_completion = client.chat.completions.create(
-            messages=messages,
-            model=model,
-            temperature=0.7,
-            max_tokens=2048,  # gpt-oss spends part of this on reasoning
-        )
-        return chat_completion.choices[0].message.content
-    except Exception as e:
-        print(f"Groq API error: {e}")
-        return None
+    body = {'contents': [
+        {'role': 'model' if m['role'] == 'assistant' else 'user', 'parts': [{'text': m['content']}]}
+        for m in messages if m['role'] != 'system'
+    ]}
+    system = '\n'.join(m['content'] for m in messages if m['role'] == 'system')
+    if system:
+        body['systemInstruction'] = {'parts': [{'text': system}]}
+
+    for model in (os.getenv('GEMINI_CHAT_MODEL', 'gemini-3.8-flash'), 'gemini-3.5-flash-lite'):
+        try:
+            response = httpx.post(
+                f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
+                headers={'x-goog-api-key': api_key},
+                json=body,
+                timeout=12,  # gunicorn kills the request at 30s
+            )
+            response.raise_for_status()
+            parts = response.json()['candidates'][0]['content']['parts']
+            text = ''.join(part.get('text', '') for part in parts if not part.get('thought'))
+            if text:
+                return text
+        except Exception as e:
+            print(f"Gemini API error ({model}): {e}")
+    return None
 
 
 def get_gemini_client():
