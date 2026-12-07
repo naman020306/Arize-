@@ -1,0 +1,6 @@
+{
+  "appId": "com.arize.app",
+  "appName": "ARIZE",
+  "webDir": "dist",
+  "server": { "androidScheme": "http", "cleartext": true }
+}
