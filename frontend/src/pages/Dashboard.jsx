@@ -279,7 +279,7 @@ export default function Dashboard() {
 
       {/* Primary KPI Grid */}
       <div
-        className="card"
+        className="card metric-card"
         style={{
           ...metricCardBaseStyle,
           backgroundImage: `${metricOverlay}, url('/image.png')`,
@@ -296,7 +296,7 @@ export default function Dashboard() {
       </div>
 
       <div
-        className="card"
+        className="card metric-card"
         style={{
           ...metricCardBaseStyle,
           backgroundImage: `${metricOverlay}, url('/dashboard-gym-sequence.png')`,
@@ -313,7 +313,7 @@ export default function Dashboard() {
       </div>
 
       <div
-        className="card"
+        className="card metric-card"
         style={{
           ...metricCardBaseStyle,
           backgroundImage: `${metricOverlay}, url('/dashboard-calories-eaten.png')`,
@@ -332,7 +332,7 @@ export default function Dashboard() {
       </div>
 
       <div
-        className="card"
+        className="card metric-card"
         style={{
           ...metricCardBaseStyle,
           backgroundImage: `${metricOverlay}, url('/dashboard-completion.png')`,

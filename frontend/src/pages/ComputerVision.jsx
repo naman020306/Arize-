@@ -195,6 +195,8 @@ export default function ComputerVision() {
                color: '#ffffff',
                display: 'flex',
                justifyContent: 'space-between',
+               flexWrap: 'wrap',
+               gap: '1.5rem',
                alignItems: 'center',
                backgroundImage: `linear-gradient(110deg, rgba(8, 8, 8, 0.88), rgba(8, 8, 8, 0.72)), url('/dashboard-gym-sequence.png')`,
                backgroundSize: 'cover',
@@ -207,7 +209,7 @@ export default function ComputerVision() {
                <p style={{ fontSize: '0.875rem', opacity: 0.8, maxWidth: '600px', marginBottom: '1.5rem' }}>
                   Verify your environment and camera setup to enable 60 FPS real-time rep counting and form feedback.
                </p>
-               <div style={{ display: 'flex', gap: '1rem' }}>
+               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
                   <Link to="/counter" className="btn-primary" style={{ background: '#ffffff', color: '#0a0a0a', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                      <PlayCircle size={18} /> Launch Counter
                   </Link>

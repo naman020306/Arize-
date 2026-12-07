@@ -296,3 +296,23 @@ body.success-mode-active::after {
 body.success-mode-active .sidebar-nav {
   border-right-color: #4ade80;
 }
+
+@media (max-width: 768px) {
+  .grid-dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  /* !important because the pages set grid-column inline */
+  .grid-dashboard > * {
+    grid-column: 1 / -1 !important;
+    min-width: 0;
+  }
+
+  .grid-dashboard > .metric-card {
+    grid-column: span 1 !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem;
+  }
+}

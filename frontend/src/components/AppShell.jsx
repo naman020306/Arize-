@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import SidebarNav from './SidebarNav'
 import TopBar from './TopBar'
 import GymMascot from './GymMascot'
@@ -6,6 +6,8 @@ import { fetchProfile } from '../services/api'
 import './AppShell.css'
 
 export default function AppShell({ children }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   useEffect(() => {
     let mounted = true
 
@@ -31,9 +33,12 @@ export default function AppShell({ children }) {
 
   return (
     <div className="shell-root">
-      <SidebarNav />
+      <SidebarNav open={menuOpen} onClose={() => setMenuOpen(false)} />
+      {menuOpen && (
+        <button type="button" className="sidebar-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+      )}
       <div className="shell-main">
-        <TopBar />
+        <TopBar onMenu={() => setMenuOpen(true)} />
         <section className="shell-content">{children}</section>
       </div>
       <GymMascot />

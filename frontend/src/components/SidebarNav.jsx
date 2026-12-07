@@ -26,12 +26,15 @@ const primaryLinks = [
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
-export default function SidebarNav() {
+export default function SidebarNav({ open, onClose }) {
   const location = useLocation()
   const navigate = useNavigate()
 
   return (
-    <aside className="sidebar-nav">
+    <aside
+      className={`sidebar-nav ${open ? 'open' : ''}`}
+      onClick={(event) => event.target.closest('a, button') && onClose()}
+    >
       <div className="sidebar-brand">
         <Dumbbell size={20} strokeWidth={3} />
         <span>ARIZE</span>
